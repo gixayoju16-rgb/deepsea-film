@@ -179,9 +179,9 @@ const camAt = (tt: number) => {
   const span = Math.max(0.001, b2.s - a.s);
   const u = Math.max(0, Math.min(1, (tt - a.s) / span));
   const e = u * u * (3 - 2 * u);
-  const x = a.cam.x + (b2.cam.x - a.cam.x) * e + Math.sin(tt * 0.55) * 4.5;
-  const y = a.cam.y + (b2.cam.y - a.cam.y) * e + Math.cos(tt * 0.42) * 3.6;
-  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.075 * u);
+  const x = a.cam.x + (b2.cam.x - a.cam.x) * e + Math.sin(tt * 0.55) * 14;
+  const y = a.cam.y + (b2.cam.y - a.cam.y) * e + Math.cos(tt * 0.42) * 11;
+  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.22 * u);
   return { x, y, k };
 };
 
@@ -330,10 +330,20 @@ const ArrowLayer: React.FC<{ t: number; f: number; beat: Beat }> = ({ t, f, beat
             d={a.d}
             fill="none"
             stroke={color(a.kind)}
-            strokeWidth={2.6}
+            strokeWidth={3.2}
             strokeLinecap="round"
             strokeDasharray="1000"
             strokeDashoffset={1000 - 1000 * Math.max(0, Math.min(1, p - i * 0.12) / 0.88)}
+          />
+          <path
+            d={a.d}
+            fill="none"
+            stroke="#fff2df"
+            strokeWidth={9}
+            strokeOpacity={0.10}
+            strokeLinecap="round"
+            strokeDasharray="26 64"
+            strokeDashoffset={-((f * 2.6 + i * 37) % 90)}
           />
         </g>
       ))}
