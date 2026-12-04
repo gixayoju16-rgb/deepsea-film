@@ -189,22 +189,48 @@ const camAt = (tt: number) => {
 
 // 漂浮尘埃 / 海雾：屏幕空间，随相机轻微视差
 const Dust: React.FC<{ t: number; cam: { x: number; y: number; k: number } }> = ({ t, cam }) => {
-  const N = 90;
+  const N = 200;
   const items = [];
   for (let i = 0; i < N; i++) {
     const sx = rnd(i * 7.1) * 2200;
     const sy = rnd(i * 3.7) * 1300;
-    const sp = 8 + rnd(i * 5.3) * 26;
+    const sp = 30 + rnd(i * 5.3) * 78;
     const y = ((sy - t * sp + 2600) % 1300);
     const x = ((sx + (cam.x - 700) * 0.25 + Math.sin(t * 0.5 + i) * 10) % 2200);
-    const o = 0.05 + 0.12 * rnd(i * 9.9);
-    const r = 0.8 + rnd(i * 1.3) * 2.0;
+    const o = 0.10 + 0.20 * rnd(i * 9.9);
+    const r = 1.0 + rnd(i * 1.3) * 2.6;
     items.push(<circle key={i} cx={x} cy={y} r={r} fill="#ffd9b0" fillOpacity={o} />);
   }
   return (
     <g style={{ mixBlendMode: 'screen' }}>
       {items}
     </g>
+  );
+};
+
+// 横扫光带：每 3.6 秒穿过画面一次，制造持续运动
+const Sweep: React.FC<{ t: number }> = ({ t }) => {
+  const P = 3.6;
+  const u = (t % P) / P;
+  const x = -520 + u * 2900;
+  const o = 0.10 * Math.sin(Math.PI * u);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: -200,
+        left: 0,
+        width: 300,
+        height: 1500,
+        transform: `translateX(${x}px) rotate(14deg)`,
+        background:
+          'linear-gradient(90deg, rgba(255,214,160,0) 0%, rgba(255,206,150,0.55) 50%, rgba(255,214,160,0) 100%)',
+        filter: 'blur(26px)',
+        opacity: o,
+        mixBlendMode: 'screen',
+        pointerEvents: 'none',
+      }}
+    />
   );
 };
 
@@ -265,6 +291,15 @@ const MapLayer: React.FC<{ t: number; f: number }> = ({ t, f }) => {
                   stroke={base === C.ally ? C.allyEdge : C.landEdge}
                   strokeOpacity={0.72}
                   strokeWidth={1.05}
+                />
+                <path
+                  d={r.d}
+                  fill="none"
+                  stroke={base === C.ally ? C.allyEdge : C.landEdge}
+                  strokeOpacity={0.30}
+                  strokeWidth={1.5}
+                  strokeDasharray="16 118"
+                  strokeDashoffset={-(f * 5.5 + i * 23) % 134}
                 />
                 {isEmp && lit > 0.01 && (
                   <path
@@ -496,6 +531,7 @@ export const Napoleon: React.FC = () => {
     <AbsoluteFill style={{ background: '#050203', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, opacity: fadeIn * fadeOut }}>
         <MapLayer t={t} f={f} />
+        <Sweep t={t} />
         <Stamp beat={beat} f={f} />
         <Panel beat={beat} f={f} />
         <TitleCard beat={beat} f={f} />
