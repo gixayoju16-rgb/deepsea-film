@@ -181,7 +181,8 @@ const camAt = (tt: number) => {
   const e = u * u * (3 - 2 * u);
   const x = a.cam.x + (b2.cam.x - a.cam.x) * e + Math.sin(tt * 0.55) * 14;
   const y = a.cam.y + (b2.cam.y - a.cam.y) * e + Math.cos(tt * 0.42) * 11;
-  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.22 * u);
+  const punch = 1 + 0.12 * Math.max(0, 1 - (tt - a.s) / 0.45);
+  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.22 * u) * punch;
   return { x, y, k };
 };
 
@@ -295,15 +296,23 @@ const MapLayer: React.FC<{ t: number; f: number }> = ({ t, f }) => {
               </text>
             </g>
           )}
-          {CITY.map((c, i) => (
+          {CITY.map((c, i) => {
+            const age = t - c.t;
+            const pulse = age > 0 && age < 3.2 ? (age / 3.2) : -1;
+            return (
             <g key={c.n} opacity={ease(t, c.t, c.t + 1.2)}>
               <circle cx={c.x} cy={c.y} r={3.2} fill="#fff" fillOpacity={0.85} />
               <circle cx={c.x} cy={c.y} r={8} fill="none" stroke="#fff" strokeOpacity={0.22} />
+              {pulse >= 0 && (
+                <circle cx={c.x} cy={c.y} r={8 + pulse * 46} fill="none" stroke="#ffd9a8"
+                  strokeOpacity={0.5 * (1 - pulse)} strokeWidth={1.6} />
+              )}
               <text x={c.x + 12} y={c.y + 5} fill={C.dim} fontSize={15} letterSpacing={1}>
                 {c.n}
               </text>
             </g>
-          ))}
+            );
+          })}
           <ArrowLayer t={t} f={f} beat={b} />
         </g>
         <Dust t={t} cam={cam} />
