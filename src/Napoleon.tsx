@@ -179,10 +179,11 @@ const camAt = (tt: number) => {
   const span = Math.max(0.001, b2.s - a.s);
   const u = Math.max(0, Math.min(1, (tt - a.s) / span));
   const e = u * u * (3 - 2 * u);
-  const x = a.cam.x + (b2.cam.x - a.cam.x) * e + Math.sin(tt * 0.55) * 14;
-  const y = a.cam.y + (b2.cam.y - a.cam.y) * e + Math.cos(tt * 0.42) * 11;
+  const x = a.cam.x + (b2.cam.x - a.cam.x) * e + Math.sin(tt * 0.55) * 42;
+  const y = a.cam.y + (b2.cam.y - a.cam.y) * e + Math.cos(tt * 0.42) * 32;
   const punch = 1 + 0.12 * Math.max(0, 1 - (tt - a.s) / 0.45);
-  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.22 * u) * punch;
+  const breath = 1 + 0.035 * Math.sin(tt * 1.15);
+  const k = (a.cam.k + (b2.cam.k - a.cam.k) * e) * (1 + 0.22 * u) * punch * breath;
   return { x, y, k };
 };
 
@@ -210,28 +211,43 @@ const Dust: React.FC<{ t: number; cam: { x: number; y: number; k: number } }> = 
 
 // 横扫光带：每 3.6 秒穿过画面一次，制造持续运动
 const Sweep: React.FC<{ t: number }> = ({ t }) => {
-  const P = 3.6;
+  const P = 2.9;
   const u = (t % P) / P;
-  const x = -520 + u * 2900;
-  const o = 0.10 * Math.sin(Math.PI * u);
+  const x = -620 + u * 3100;
+  const o = 0.30 * Math.sin(Math.PI * u);
   return (
     <div
       style={{
         position: 'absolute',
         top: -200,
         left: 0,
-        width: 300,
+        width: 430,
         height: 1500,
         transform: `translateX(${x}px) rotate(14deg)`,
         background:
           'linear-gradient(90deg, rgba(255,214,160,0) 0%, rgba(255,206,150,0.55) 50%, rgba(255,214,160,0) 100%)',
-        filter: 'blur(26px)',
+        filter: 'blur(34px)',
         opacity: o,
         mixBlendMode: 'screen',
         pointerEvents: 'none',
       }}
     />
   );
+};
+
+// 逐帧随机颗粒：让每一帧都和上一帧不同（胶片感），也是「在动」的兜底
+const Grain: React.FC<{ f: number }> = ({ f }) => {
+  const items = [];
+  for (let i = 0; i < 900; i++) {
+    const a = rnd(f * 0.017 + i * 1.7);
+    const b2 = rnd(f * 0.031 + i * 2.9);
+    const c3 = rnd(f * 0.013 + i * 3.3);
+    items.push(
+      <rect key={i} x={a * 1920} y={b2 * 1080} width={1.4 + c3 * 1.6} height={1.4 + c3 * 1.6}
+        fill="#fff" opacity={0.030 + c3 * 0.045} />
+    );
+  }
+  return <svg width="100%" height="100%" viewBox="0 0 1920 1080" style={{ position: 'absolute', mixBlendMode: 'overlay', pointerEvents: 'none' }}>{items}</svg>;
 };
 
 const MapLayer: React.FC<{ t: number; f: number }> = ({ t, f }) => {
@@ -532,6 +548,7 @@ export const Napoleon: React.FC = () => {
       <div style={{ position: 'absolute', inset: 0, opacity: fadeIn * fadeOut }}>
         <MapLayer t={t} f={f} />
         <Sweep t={t} />
+        <Grain f={f} />
         <Stamp beat={beat} f={f} />
         <Panel beat={beat} f={f} />
         <TitleCard beat={beat} f={f} />
